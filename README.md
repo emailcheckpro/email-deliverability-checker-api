@@ -8,6 +8,8 @@ Confirm whether an email address can still receive mail — works on any domain,
 - **Get an API key:** https://emailcheckpro.com/register?utm_source=github&utm_medium=referral&utm_campaign=emailcheckpro_email-deliverability-checker-api
 - **Pricing:** https://emailcheckpro.com/pricing
 
+Read `deliverable` for the conclusion. A null detail means the value is unavailable. A score of 90 does not imply a 90% delivery probability.
+
 ## Products in this repository
 
 | Product | Code | How it runs | Input | Product page |
@@ -24,7 +26,7 @@ Confirm whether an email address can still receive mail — works on any domain,
 curl -X POST "https://api.emailcheckpro.com/api/v1/check" \
   -H "X-API-Key: sk_your_api_key" \
   -H "Content-Type: application/json" \
-  -d '{ "service_type": "email", "identifier": "name@gmail.com" }'
+  -d '{ "service_type": "email", "identifier": "user0001@example.com" }'
 ```
 
 **Deliverable**
@@ -35,7 +37,7 @@ curl -X POST "https://api.emailcheckpro.com/api/v1/check" \
   "msg": "ok",
   "data": {
     "service_type": "email",
-    "identifier": "name@gmail.com",
+    "identifier": "user0001@example.com",
     "deliverable": true,
     "email_status": "valid",
     "score": 95,
@@ -49,7 +51,6 @@ curl -X POST "https://api.emailcheckpro.com/api/v1/check" \
     ],
     "smtp_check": true,
     "smtp_result": "deliverable",
-    "smtp_response": "250 2.1.5",
     "domain_age": 12
   }
 }
@@ -63,7 +64,7 @@ curl -X POST "https://api.emailcheckpro.com/api/v1/check" \
   "msg": "ok",
   "data": {
     "service_type": "email",
-    "identifier": "unknown@gmail.com",
+    "identifier": "user0002@example.com",
     "deliverable": false,
     "email_status": "invalid",
     "score": 0,
@@ -77,7 +78,6 @@ curl -X POST "https://api.emailcheckpro.com/api/v1/check" \
     ],
     "smtp_check": true,
     "smtp_result": "undeliverable",
-    "smtp_response": "550 5.1.1",
     "domain_age": 12
   }
 }
@@ -87,17 +87,16 @@ curl -X POST "https://api.emailcheckpro.com/api/v1/check" \
 |---|---|---|
 | `deliverable` | boolean | The result: whether the address is deliverable — whether it can receive mail. |
 | `email_status` | string | Address category: valid, invalid, catchall, disposable, role or unknown. |
-| `score` | integer | null |
-| `is_catchall` | boolean | null |
-| `is_disposable` | boolean | null |
-| `is_role` | boolean | null |
-| `is_free` | boolean | null |
+| `score` | integer or null | Quality score from 0 to 100. A heuristic, not a delivery probability. |
+| `is_catchall` | boolean or null | The domain accepts mail for any recipient, so the specific mailbox cannot be confirmed. |
+| `is_disposable` | boolean or null | A temporary (disposable) mailbox. |
+| `is_role` | boolean or null | A shared role address such as info@ or support@. |
+| `is_free` | boolean or null | Hosted by a free email service. |
 | `domain_suggestion` | string | Suggested domain when the domain looks mistyped (e.g. gmial.com → gmail.com); empty otherwise. |
-| `mx_records` | string[] | null |
-| `smtp_check` | boolean | null |
+| `mx_records` | string[] or null | Mail servers published by the domain. |
+| `smtp_check` | boolean or null | Whether the mail server was checked for this address. |
 | `smtp_result` | string | Mail server check outcome: deliverable, undeliverable, inconclusive or not_checked. |
-| `smtp_response` | string | SMTP status code returned by the mail server, such as 550 5.1.1. |
-| `domain_age` | integer | null |
+| `domain_age` | integer or null | Age of the domain in years. |
 
 ### Multi check — `POST /api/v1/batch-check`
 
@@ -107,7 +106,7 @@ Send 1–50 emails with one `service_type`. Results keep the input order and eac
 curl -X POST "https://api.emailcheckpro.com/api/v1/batch-check" \
   -H "X-API-Key: sk_your_api_key" \
   -H "Content-Type: application/json" \
-  -d '{ "service_type": "email", "identifiers": ["name@gmail.com", "unknown@gmail.com", "not-an-email"] }'
+  -d '{ "service_type": "email", "identifiers": ["user0001@example.com", "user0002@example.com", "not-an-email"] }'
 ```
 
 ```json
@@ -121,7 +120,7 @@ curl -X POST "https://api.emailcheckpro.com/api/v1/batch-check" \
     "failed": 1,
     "results": [
       {
-        "identifier": "name@gmail.com",
+        "identifier": "user0001@example.com",
         "exists": true,
         "deliverable": true,
         "email_status": "valid",
@@ -136,11 +135,10 @@ curl -X POST "https://api.emailcheckpro.com/api/v1/batch-check" \
         ],
         "smtp_check": true,
         "smtp_result": "deliverable",
-        "smtp_response": "250 2.1.5",
         "domain_age": 12
       },
       {
-        "identifier": "unknown@gmail.com",
+        "identifier": "user0002@example.com",
         "exists": true,
         "deliverable": false,
         "email_status": "invalid",
@@ -155,7 +153,6 @@ curl -X POST "https://api.emailcheckpro.com/api/v1/batch-check" \
         ],
         "smtp_check": true,
         "smtp_result": "undeliverable",
-        "smtp_response": "550 5.1.1",
         "domain_age": 12
       },
       {
@@ -172,17 +169,16 @@ curl -X POST "https://api.emailcheckpro.com/api/v1/batch-check" \
 | `exists` | boolean | Whether this email produced a result. false means the format was invalid, the result was undetermined, or the check failed; when false, none of the fields below are present. |
 | `deliverable` | boolean | The result: whether the address is deliverable — whether it can receive mail. |
 | `email_status` | string | Address category: valid, invalid, catchall, disposable, role or unknown. |
-| `score` | integer | null |
-| `is_catchall` | boolean | null |
-| `is_disposable` | boolean | null |
-| `is_role` | boolean | null |
-| `is_free` | boolean | null |
+| `score` | integer or null | Quality score from 0 to 100. A heuristic, not a delivery probability. |
+| `is_catchall` | boolean or null | The domain accepts mail for any recipient, so the specific mailbox cannot be confirmed. |
+| `is_disposable` | boolean or null | A temporary (disposable) mailbox. |
+| `is_role` | boolean or null | A shared role address such as info@ or support@. |
+| `is_free` | boolean or null | Hosted by a free email service. |
 | `domain_suggestion` | string | Suggested domain when the domain looks mistyped (e.g. gmial.com → gmail.com); empty otherwise. |
-| `mx_records` | string[] | null |
-| `smtp_check` | boolean | null |
+| `mx_records` | string[] or null | Mail servers published by the domain. |
+| `smtp_check` | boolean or null | Whether the mail server was checked for this address. |
 | `smtp_result` | string | Mail server check outcome: deliverable, undeliverable, inconclusive or not_checked. |
-| `smtp_response` | string | SMTP status code returned by the mail server, such as 550 5.1.1. |
-| `domain_age` | integer | null |
+| `domain_age` | integer or null | Age of the domain in years. |
 
 `exists: false` means the item has no result (invalid format, undetermined or failed). Never read it as a negative answer.
 
@@ -229,7 +225,7 @@ Every client reads the key from `EMAILCHECKPRO_API_KEY` and supports `MODE` = `s
 
 ### Does `exists: false` mean the account does not exist?
 
-No. In a multi check it means that item produced no result. Only a determined answer such as `registered: false` is a negative.
+No. It means this item could not be evaluated. Only interpret the product fields when `exists` is true.
 
 ### Where is the price?
 
@@ -247,4 +243,4 @@ Process only identifiers you are authorized to check and follow applicable priva
 
 ---
 
-*Last reviewed: 2026-11-30 · Maintained by EmailCheckPro.*
+*Last reviewed: 2026-12-14 · Maintained by EmailCheckPro.*

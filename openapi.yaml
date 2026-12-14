@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: EmailCheckPro Email Deliverability Check API
-  version: '2026-11-30'
+  version: '2026-12-14'
   description: Official EmailCheckPro contract for email.
   contact:
     url: https://emailcheckpro.com/api-docs
@@ -27,7 +27,6 @@ x-products:
   - mx_records
   - smtp_check
   - smtp_result
-  - smtp_response
   - domain_age
 paths:
   /api/v1/balance:
@@ -205,19 +204,24 @@ components:
               description: 'Address category: valid, invalid, catchall, disposable, role or unknown.'
             score: &id010
               type: integer
-              description: 'null'
+              description: Quality score from 0 to 100. A heuristic, not a delivery probability.
+              nullable: true
             is_catchall: &id011
               type: boolean
-              description: 'null'
+              description: The domain accepts mail for any recipient, so the specific mailbox cannot be confirmed.
+              nullable: true
             is_disposable: &id012
               type: boolean
-              description: 'null'
+              description: A temporary (disposable) mailbox.
+              nullable: true
             is_role: &id013
               type: boolean
-              description: 'null'
+              description: A shared role address such as info@ or support@.
+              nullable: true
             is_free: &id014
               type: boolean
-              description: 'null'
+              description: Hosted by a free email service.
+              nullable: true
             domain_suggestion: &id015
               type: string
               description: Suggested domain when the domain looks mistyped (e.g. gmial.com → gmail.com); empty otherwise.
@@ -225,18 +229,19 @@ components:
               type: array
               items:
                 type: string
+              nullable: true
+              description: Mail servers published by the domain.
             smtp_check: &id017
               type: boolean
-              description: 'null'
+              description: Whether the mail server was checked for this address.
+              nullable: true
             smtp_result: &id018
               type: string
               description: 'Mail server check outcome: deliverable, undeliverable, inconclusive or not_checked.'
-            smtp_response: &id019
-              type: string
-              description: SMTP status code returned by the mail server, such as 550 5.1.1.
-            domain_age: &id020
+            domain_age: &id019
               type: integer
-              description: 'null'
+              description: Age of the domain in years.
+              nullable: true
     BatchResult:
       type: object
       properties:
@@ -272,8 +277,7 @@ components:
                   mx_records: *id016
                   smtp_check: *id017
                   smtp_result: *id018
-                  smtp_response: *id019
-                  domain_age: *id020
+                  domain_age: *id019
                   exists:
                     type: boolean
                     description: false means no result for this item; never a negative answer.

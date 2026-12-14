@@ -44,12 +44,11 @@
         "mx_records",
         "smtp_check",
         "smtp_result",
-        "smtp_response",
         "domain_age"
       ]
     }
   ],
   "pricing_url": "https://emailcheckpro.com/pricing",
   "license": "MIT",
-  "last_reviewed": "2026-11-30"
+  "last_reviewed": "2026-12-14"
 }

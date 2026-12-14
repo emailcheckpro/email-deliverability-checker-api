@@ -10,6 +10,8 @@
 ## Products
 - `email` — Email Deliverability Check (email address): Confirm whether an email address can still receive mail — works on any domain, from Gmail to a company's own. Product page: https://emailcheckpro.com/products/email
 
+Read `deliverable` for the conclusion. A null detail means the value is unavailable. A score of 90 does not imply a 90% delivery probability.
+
 ## Integration facts
 - Base URL: https://api.emailcheckpro.com. Auth header: X-API-Key. Envelope: {code, msg, data}; code 0 is success.
 - Synchronous: POST /api/v1/check (one identifier) or POST /api/v1/batch-check (1–50, ordered). exists=false in a multi result means no result, never a negative.
@@ -17,4 +19,4 @@
 - GET /api/v1/balance returns data.balance_micros.
 - Read the API key from EMAILCHECKPRO_API_KEY; never expose it in browser code.
 
-Last reviewed: 2026-11-30.
+Last reviewed: 2026-12-14.
